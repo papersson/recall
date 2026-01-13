@@ -84,26 +84,26 @@ git commit -m "feat(module): description of change"
 
 Follow this sequence to build incrementally with working code at each step:
 
-#### Phase 1: Foundation
-1. [ ] Initialize Tauri + Leptos project structure
-2. [ ] Set up SQLite with rusqlite, create migrations
-3. [ ] Implement domain types (`domain/types.rs`)
-4. [ ] Create database schema and basic CRUD for Deck
+#### Phase 1: Foundation ✅
+1. [x] Initialize Tauri + Leptos project structure
+2. [x] Set up SQLite with rusqlite, create migrations
+3. [x] Implement domain types (`domain/types.rs`)
+4. [x] Create database schema and basic CRUD for Deck
 
-**Checkpoint:** Can create/list/delete decks via Tauri commands
+**Checkpoint:** Can create/list/delete decks via Tauri commands ✅
 
-#### Phase 2: Core Card System
-5. [ ] Implement Note and Card types with DB layer
-6. [ ] Add card creation (Basic type first)
-7. [ ] Add cloze parsing and card generation
+#### Phase 2: Core Card System (partial)
+5. [x] Implement Note and Card types with DB layer
+6. [x] Add card creation (Basic type first)
+7. [x] Add cloze parsing and card generation
 8. [ ] Wire up to frontend with basic card editor
 
 **Checkpoint:** Can create cards and see them in a deck
 
-#### Phase 3: Review Engine
-9. [ ] Integrate `fsrs-rs` crate
-10. [ ] Implement Scheduler trait and FsrsScheduler
-11. [ ] Build review session logic (due cards, new card limits)
+#### Phase 3: Review Engine (partial)
+9. [x] Integrate `fsrs` crate (v2.0 API with MemoryState)
+10. [x] Implement Scheduler trait and FsrsScheduler
+11. [x] Build review session logic (due cards, new card limits)
 12. [ ] Create review UI with keyboard navigation
 
 **Checkpoint:** Can review cards, scheduling works correctly
@@ -120,7 +120,7 @@ Follow this sequence to build incrementally with working code at each step:
 #### Phase 5: Polish
 18. [ ] Progress/stats display
 19. [ ] Theme toggle (dark/light)
-20. [ ] Card quality warnings
+20. [x] Card quality warnings (validation.rs)
 21. [ ] Performance optimization (<50ms latency)
 22. [ ] Manual verification checklist (M1-M5)
 
