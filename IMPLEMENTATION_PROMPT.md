@@ -4,6 +4,33 @@ You are implementing **Recall**, a modern spaced repetition app. The complete sp
 
 ---
 
+## Current State (as of 2026-01-14)
+
+**Completed:** Phases 1-2, Phase 3 backend
+**App runs:** `cargo tauri dev` (requires `cargo install tauri-cli trunk --locked`)
+**Tests pass:** `cargo test --workspace` (51 tests)
+**Next task:** Phase 3 item 12 - Review UI with keyboard navigation
+
+### Key Files for Phase 3:
+- `src/pages/review.rs` - Review page (currently placeholder)
+- `src-tauri/src/commands/review.rs` - Backend commands (implemented)
+- `src-tauri/src/scheduler/fsrs.rs` - FSRS v6 scheduler (implemented)
+- `src/styles/global.css` - Has `.review-card`, `.answer-buttons` styles ready
+
+### Backend API for Review:
+```rust
+// Get session info (due count, time estimate)
+get_study_session(deck_id: String) -> StudySession
+
+// Get next card to review
+get_next_review_card(deck_id: String) -> Option<ReviewCard>
+
+// Submit rating (Again/Good/Easy)
+submit_review(input: ReviewInput) -> ReviewResult
+```
+
+---
+
 ## Your Mission
 
 Build the MVP as specified: a Tauri + Leptos + SQLite desktop app with FSRS v6 scheduling, Anki import, and a clean keyboard-first UI.
@@ -100,13 +127,20 @@ Follow this sequence to build incrementally with working code at each step:
 
 **Checkpoint:** Can create cards and see them in a deck ✅
 
-#### Phase 3: Review Engine (partial)
+#### Phase 3: Review Engine (backend complete, UI pending)
 9. [x] Integrate `fsrs` crate (v2.0 API with MemoryState)
 10. [x] Implement Scheduler trait and FsrsScheduler
 11. [x] Build review session logic (due cards, new card limits)
-12. [ ] Create review UI with keyboard navigation
+12. [ ] Create review UI with keyboard navigation ← **NEXT**
 
 **Checkpoint:** Can review cards, scheduling works correctly
+
+**Phase 3 Implementation Notes:**
+- Backend commands ready: `get_study_session`, `get_next_review_card`, `submit_review`
+- FSRS scheduler uses `fsrs` crate v2.0 API with `MemoryState` and `next_states()`
+- Review page route exists at `/review/:id` but UI is placeholder
+- Need: Card flip animation, answer buttons, keyboard bindings (Space, 1/2/3, j/k/l)
+- Need: Time estimate display per SPEC P3
 
 #### Phase 4: Anki Import
 13. [ ] Parse .apkg ZIP structure
