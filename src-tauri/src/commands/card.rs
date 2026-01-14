@@ -5,16 +5,10 @@ use crate::domain::{
     Note, NoteId, NoteType, QualityWarning,
 };
 use crate::AppState;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use tauri::State;
 use uuid::Uuid;
 
-/// Input for creating a new note
-#[derive(Debug, Deserialize)]
-pub struct CreateNoteInput {
-    pub deck_id: String,
-    pub note_type: NoteType,
-}
 
 /// Card with rendered content for display
 #[derive(Debug, Serialize)]
@@ -40,15 +34,16 @@ pub struct CreateNoteResult {
 #[tauri::command]
 pub fn create_note(
     state: State<'_, AppState>,
-    input: CreateNoteInput,
+    deck_id: String,
+    note_type: NoteType,
 ) -> Result<CreateNoteResult, String> {
-    let deck_id: DeckId = Uuid::parse_str(&input.deck_id).map_err(|e| e.to_string())?;
+    let deck_id: DeckId = Uuid::parse_str(&deck_id).map_err(|e| e.to_string())?;
 
     // Validate
-    validate_note(&input.note_type).map_err(|e| e.to_string())?;
+    validate_note(&note_type).map_err(|e| e.to_string())?;
 
     // Check for quality warnings
-    let warnings: Vec<String> = crate::domain::check_quality_warnings(&input.note_type)
+    let warnings: Vec<String> = crate::domain::check_quality_warnings(&note_type)
         .iter()
         .map(QualityWarning::message)
         .map(String::from)
@@ -58,7 +53,7 @@ pub fn create_note(
 
     // Create note
     let note = db
-        .create_note(deck_id, input.note_type)
+        .create_note(deck_id, note_type)
         .map_err(|e| e.to_string())?;
 
     // Generate and create cards

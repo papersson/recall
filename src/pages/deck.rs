@@ -1,7 +1,7 @@
 //! Deck detail page
 
 use crate::invoke::invoke;
-use crate::types::{CardDisplay, CreateNoteInput, CreateNoteResult, DeckWithCounts, NoteType};
+use crate::types::{CardDisplay, CreateNoteResult, DeckWithCounts, NoteType};
 use leptos::prelude::*;
 use leptos_router::hooks::use_params_map;
 use serde::Serialize;
@@ -256,17 +256,20 @@ fn BasicEditor(deck_id: String, on_created: impl Fn() + 'static + Copy) -> impl 
         set_loading.set(true);
         set_error.set(None);
 
-        let input = CreateNoteInput {
-            deck_id: deck_id_clone.clone(),
-            note_type: NoteType::Basic {
-                front: front_val,
-                back: back_val,
-                reversed: reversed.get(),
-            },
+        let deck_id = deck_id_clone.clone();
+        let note_type = NoteType::Basic {
+            front: front_val,
+            back: back_val,
+            reversed: reversed.get(),
         };
 
         leptos::task::spawn_local(async move {
-            let result = invoke::<_, CreateNoteResult>("create_note", &input).await;
+            #[derive(Serialize)]
+            struct Args {
+                deck_id: String,
+                note_type: NoteType,
+            }
+            let result = invoke::<_, CreateNoteResult>("create_note", &Args { deck_id, note_type }).await;
             set_loading.set(false);
 
             match result {
@@ -382,13 +385,16 @@ fn ClozeEditor(deck_id: String, on_created: impl Fn() + 'static + Copy) -> impl 
         set_loading.set(true);
         set_error.set(None);
 
-        let input = CreateNoteInput {
-            deck_id: deck_id_clone.clone(),
-            note_type: NoteType::Cloze { text: text_val },
-        };
+        let deck_id = deck_id_clone.clone();
+        let note_type = NoteType::Cloze { text: text_val };
 
         leptos::task::spawn_local(async move {
-            let result = invoke::<_, CreateNoteResult>("create_note", &input).await;
+            #[derive(Serialize)]
+            struct Args {
+                deck_id: String,
+                note_type: NoteType,
+            }
+            let result = invoke::<_, CreateNoteResult>("create_note", &Args { deck_id, note_type }).await;
             set_loading.set(false);
 
             match result {
