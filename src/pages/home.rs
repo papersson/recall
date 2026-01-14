@@ -4,17 +4,38 @@ use crate::invoke::invoke_no_args;
 use crate::types::DeckWithCounts;
 use leptos::prelude::*;
 use serde::Serialize;
+use wasm_bindgen_futures::spawn_local;
 
 /// Home page showing list of decks
 #[component]
 pub fn HomePage() -> impl IntoView {
-    let (refresh_trigger, set_refresh_trigger) = signal(0u32);
-    let decks = LocalResource::new(move || {
-        let _ = refresh_trigger.get();
-        async move { invoke_no_args::<Vec<DeckWithCounts>>("get_decks").await }
-    });
+    let (decks, set_decks) = signal(Vec::<DeckWithCounts>::new());
+    let (loading, set_loading) = signal(true);
+    let (error, set_error) = signal(Option::<String>::None);
 
-    let refresh = move || set_refresh_trigger.update(|n| *n += 1);
+    // Load decks on mount
+    let load_decks = {
+        let set_decks = set_decks;
+        let set_loading = set_loading;
+        let set_error = set_error;
+        move || {
+            let set_decks = set_decks;
+            let set_loading = set_loading;
+            let set_error = set_error;
+            spawn_local(async move {
+                match invoke_no_args::<Vec<DeckWithCounts>>("get_decks").await {
+                    Ok(d) => set_decks.set(d),
+                    Err(e) => set_error.set(Some(e)),
+                }
+                set_loading.set(false);
+            });
+        }
+    };
+
+    // Trigger initial load
+    load_decks();
+
+    let refresh = load_decks;
 
     view! {
         <div class="home-page">
@@ -25,30 +46,24 @@ pub fn HomePage() -> impl IntoView {
             <CreateDeckForm on_created=refresh />
 
             <section class="deck-list">
-                <Suspense fallback=move || view! { <p class="loading">"Loading decks..."</p> }>
-                    {move || {
-                        decks.get().map(|result| {
-                            match &*result {
-                                Ok(decks) => {
-                                    if decks.is_empty() {
-                                        view! {
-                                            <div class="empty-state">
-                                                <p>"No decks yet. Create your first deck above!"</p>
-                                            </div>
-                                        }.into_any()
-                                    } else {
-                                        view! {
-                                            <DeckList decks=decks.clone() />
-                                        }.into_any()
-                                    }
-                                }
-                                Err(e) => view! {
-                                    <p class="text-error">"Error loading decks: " {e.clone()}</p>
-                                }.into_any(),
-                            }
-                        })
-                    }}
-                </Suspense>
+                {move || {
+                    if loading.get() {
+                        view! { <p class="loading">"Loading decks..."</p> }.into_any()
+                    } else if let Some(e) = error.get() {
+                        view! { <p class="text-error">"Error: " {e}</p> }.into_any()
+                    } else {
+                        let deck_list = decks.get();
+                        if deck_list.is_empty() {
+                            view! {
+                                <div class="empty-state">
+                                    <p>"No decks yet. Create your first deck above!"</p>
+                                </div>
+                            }.into_any()
+                        } else {
+                            view! { <DeckList decks=deck_list /> }.into_any()
+                        }
+                    }
+                }}
             </section>
         </div>
     }
