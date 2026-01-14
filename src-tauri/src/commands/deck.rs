@@ -14,6 +14,7 @@ use uuid::Uuid;
 pub struct DeckWithCounts {
     #[serde(flatten)]
     pub deck: Deck,
+    #[serde(flatten)]
     pub card_counts: DeckCardCounts,
 }
 
