@@ -194,11 +194,13 @@ fn rewrite_media_paths(content: &str) -> String {
     let result = re.replace_all(content, |caps: &regex::Captures| {
         let filename = &caps[1];
         // Skip if already a URL or absolute path
-        if filename.starts_with("http") || filename.starts_with("asset://") || filename.starts_with('/') {
+        if filename.starts_with("http")
+            || filename.starts_with("asset://")
+            || filename.starts_with('/')
+        {
             return caps[0].to_string();
         }
-        format!(r#"<img src="asset://localhost/{}""#,
-            format!("{}/{}", media_path, filename))
+        format!(r#"<img src="asset://localhost/{media_path}/{filename}""#)
     });
 
     result.to_string()

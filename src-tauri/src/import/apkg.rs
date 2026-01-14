@@ -239,7 +239,6 @@ fn convert_note_with_media(
     convert_anki_note(note, model)
 }
 
-
 /// Import an Anki .apkg file
 ///
 /// # Errors

@@ -85,7 +85,12 @@ impl Database {
     ///
     /// # Errors
     /// Returns error if query fails
-    pub fn get_cards_for_deck_paginated(&self, deck_id: DeckId, limit: u32, offset: u32) -> DbResult<Vec<Card>> {
+    pub fn get_cards_for_deck_paginated(
+        &self,
+        deck_id: DeckId,
+        limit: u32,
+        offset: u32,
+    ) -> DbResult<Vec<Card>> {
         let mut stmt = self.conn().prepare(
             "SELECT c.id, c.note_id, c.card_ordinal, c.due, c.stability, c.difficulty, c.elapsed_days, c.scheduled_days, c.reps, c.lapses, c.state
              FROM cards c
@@ -96,7 +101,10 @@ impl Database {
         )?;
 
         let cards = stmt
-            .query_map(params![deck_id.to_string(), limit, offset], Self::row_to_card)?
+            .query_map(
+                params![deck_id.to_string(), limit, offset],
+                Self::row_to_card,
+            )?
             .collect::<Result<Vec<_>, _>>()?;
 
         Ok(cards)

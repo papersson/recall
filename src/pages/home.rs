@@ -40,6 +40,10 @@ pub fn HomePage() -> impl IntoView {
         <div class="home-page">
             <header class="header">
                 <h1>"Recall"</h1>
+                <nav class="header-nav">
+                    <a href="/stats" class="nav-link">"Stats"</a>
+                    <a href="/settings" class="nav-link">"Settings"</a>
+                </nav>
             </header>
 
             <div class="actions-row">
@@ -218,7 +222,12 @@ fn ImportButton(#[prop(into)] on_imported: Callback<()>) -> impl IntoView {
                         deck_name: None,
                     };
 
-                    match crate::invoke::invoke::<_, ImportResultResponse>("import_anki_deck", &args).await {
+                    match crate::invoke::invoke::<_, ImportResultResponse>(
+                        "import_anki_deck",
+                        &args,
+                    )
+                    .await
+                    {
                         Ok(result) => {
                             let msg = format!(
                                 "Imported {} cards to \"{}\"",
