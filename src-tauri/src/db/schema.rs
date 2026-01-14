@@ -40,6 +40,47 @@ impl Database {
         Ok(db)
     }
 
+    /// Open the database at the default application data location
+    ///
+    /// Uses the same path as the Tauri app:
+    /// - macOS: ~/Library/Application Support/com.recall.app/recall.db
+    /// - Linux: ~/.local/share/com.recall.app/recall.db
+    /// - Windows: %APPDATA%/com.recall.app/recall.db
+    ///
+    /// # Errors
+    /// Returns error if database cannot be opened or migrations fail
+    pub fn open_default() -> DbResult<Self> {
+        let app_data_dir = Self::default_data_dir()
+            .ok_or_else(|| DbError::Migration("Cannot determine app data directory".to_string()))?;
+
+        std::fs::create_dir_all(&app_data_dir)
+            .map_err(|e| DbError::Migration(format!("Cannot create app data directory: {e}")))?;
+
+        let db_path = app_data_dir.join("recall.db");
+        Self::open(&db_path)
+    }
+
+    /// Get the default data directory for this application
+    #[must_use]
+    pub fn default_data_dir() -> Option<std::path::PathBuf> {
+        #[cfg(target_os = "macos")]
+        {
+            dirs::data_dir().map(|p| p.join("com.recall.app"))
+        }
+        #[cfg(target_os = "linux")]
+        {
+            dirs::data_dir().map(|p| p.join("com.recall.app"))
+        }
+        #[cfg(target_os = "windows")]
+        {
+            dirs::data_dir().map(|p| p.join("com.recall.app"))
+        }
+        #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+        {
+            None
+        }
+    }
+
     /// Create an in-memory database (for testing)
     ///
     /// # Errors

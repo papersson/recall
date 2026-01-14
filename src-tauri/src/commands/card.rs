@@ -9,7 +9,6 @@ use serde::Serialize;
 use tauri::State;
 use uuid::Uuid;
 
-
 /// Card with rendered content for display
 #[derive(Debug, Serialize)]
 pub struct CardDisplay {

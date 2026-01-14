@@ -271,7 +271,8 @@ fn BasicEditor(deck_id: String, on_created: impl Fn() + 'static + Copy) -> impl 
                 deck_id: String,
                 note_type: NoteType,
             }
-            let result = invoke::<_, CreateNoteResult>("create_note", &Args { deck_id, note_type }).await;
+            let result =
+                invoke::<_, CreateNoteResult>("create_note", &Args { deck_id, note_type }).await;
             set_loading.set(false);
 
             match result {
@@ -397,7 +398,8 @@ fn ClozeEditor(deck_id: String, on_created: impl Fn() + 'static + Copy) -> impl 
                 deck_id: String,
                 note_type: NoteType,
             }
-            let result = invoke::<_, CreateNoteResult>("create_note", &Args { deck_id, note_type }).await;
+            let result =
+                invoke::<_, CreateNoteResult>("create_note", &Args { deck_id, note_type }).await;
             set_loading.set(false);
 
             match result {
