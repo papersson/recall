@@ -14,22 +14,14 @@ pub fn HomePage() -> impl IntoView {
     let (error, set_error) = signal(Option::<String>::None);
 
     // Load decks on mount
-    let load_decks = {
-        let set_decks = set_decks;
-        let set_loading = set_loading;
-        let set_error = set_error;
-        move || {
-            let set_decks = set_decks;
-            let set_loading = set_loading;
-            let set_error = set_error;
-            spawn_local(async move {
-                match invoke_no_args::<Vec<DeckWithCounts>>("get_decks").await {
-                    Ok(d) => set_decks.set(d),
-                    Err(e) => set_error.set(Some(e)),
-                }
-                set_loading.set(false);
-            });
-        }
+    let load_decks = move || {
+        spawn_local(async move {
+            match invoke_no_args::<Vec<DeckWithCounts>>("get_decks").await {
+                Ok(d) => set_decks.set(d),
+                Err(e) => set_error.set(Some(e)),
+            }
+            set_loading.set(false);
+        });
     };
 
     // Trigger initial load
