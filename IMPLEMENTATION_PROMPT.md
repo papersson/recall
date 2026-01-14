@@ -6,27 +6,42 @@ You are implementing **Recall**, a modern spaced repetition app. The complete sp
 
 ## Current State (as of 2026-01-14)
 
-**Completed:** Phases 1-2, Phase 3 backend
+**Completed:** Phases 1-3 (Foundation, Card System, Review Engine with UI)
 **App runs:** `cargo tauri dev` (requires `cargo install tauri-cli trunk --locked`)
 **Tests pass:** `cargo test --workspace` (51 tests)
-**Next task:** Phase 3 item 12 - Review UI with keyboard navigation
+**Next task:** Phase 4 - Anki Import
 
-### Key Files for Phase 3:
-- `src/pages/review.rs` - Review page (currently placeholder)
-- `src-tauri/src/commands/review.rs` - Backend commands (implemented)
-- `src-tauri/src/scheduler/fsrs.rs` - FSRS v6 scheduler (implemented)
-- `src/styles/global.css` - Has `.review-card`, `.answer-buttons` styles ready
+### What Works:
+- Create/list/delete decks
+- Create basic and cloze cards with quality warnings
+- Review cards with keyboard navigation (Space, 1/2/3, j/k/l)
+- Time estimate display ("~X min")
+- Session complete screen ("Done for today!")
+- CLI for batch card creation (`recall-cli`)
 
-### Backend API for Review:
-```rust
-// Get session info (due count, time estimate)
-get_study_session(deck_id: String) -> StudySession
+### CLI Usage:
+```bash
+# Build CLI
+cargo build -p recall --bin recall-cli
 
-// Get next card to review
-get_next_review_card(deck_id: String) -> Option<ReviewCard>
+# List decks
+./target/debug/recall-cli list-decks
 
-// Submit rating (Again/Good/Easy)
-submit_review(input: ReviewInput) -> ReviewResult
+# Create deck
+./target/debug/recall-cli create-deck "Spanish"
+
+# Import cards from JSON (or stdin with "-")
+./target/debug/recall-cli import cards.json
+
+# JSON format:
+{
+  "deck": "Spanish",
+  "cards": [
+    {"type": "basic", "front": "perro", "back": "dog"},
+    {"type": "basic", "front": "gato", "back": "cat", "reversed": true},
+    {"type": "cloze", "text": "El {{c1::sol}} brilla en el {{c2::cielo}}"}
+  ]
+}
 ```
 
 ---
@@ -127,22 +142,28 @@ Follow this sequence to build incrementally with working code at each step:
 
 **Checkpoint:** Can create cards and see them in a deck ✅
 
-#### Phase 3: Review Engine (backend complete, UI pending)
+#### Phase 3: Review Engine ✅
 9. [x] Integrate `fsrs` crate (v2.0 API with MemoryState)
 10. [x] Implement Scheduler trait and FsrsScheduler
 11. [x] Build review session logic (due cards, new card limits)
-12. [ ] Create review UI with keyboard navigation ← **NEXT**
+12. [x] Create review UI with keyboard navigation
 
-**Checkpoint:** Can review cards, scheduling works correctly
+**Checkpoint:** Can review cards, scheduling works correctly ✅
 
 **Phase 3 Implementation Notes:**
-- Backend commands ready: `get_study_session`, `get_next_review_card`, `submit_review`
-- FSRS scheduler uses `fsrs` crate v2.0 API with `MemoryState` and `next_states()`
-- Review page route exists at `/review/:id` but UI is placeholder
-- Need: Card flip animation, answer buttons, keyboard bindings (Space, 1/2/3, j/k/l)
-- Need: Time estimate display per SPEC P3
+- Review UI at `/review/:id` with card flip, answer buttons
+- Keyboard: Space (flip/Good), 1/k (Again), 2/j (Good), 3/l (Easy)
+- Time estimate in header ("~X min")
+- Session complete: "Done for today!" with card count
+- Response time tracking for analytics
 
-#### Phase 4: Anki Import
+#### Phase 3.5: CLI ✅
+- [x] `recall-cli` binary for batch card creation
+- [x] Commands: `list-decks`, `create-deck`, `import`
+- [x] JSON import from file or stdin
+- [x] Supports basic and cloze cards
+
+#### Phase 4: Anki Import ← **NEXT**
 13. [ ] Parse .apkg ZIP structure
 14. [ ] Extract collection.anki2 SQLite database
 15. [ ] Convert Anki notes to Recall notes
@@ -228,13 +249,16 @@ async fn get_decks(state: State<'_, AppState>) -> Result<Vec<Deck>, String> {
     state.db.get_all_decks().map_err(|e| e.to_string())
 }
 
-// Frontend call
-let decks = invoke::<_, Vec<Deck>>("get_decks", &()).await;
+// Frontend call (use camelCase for args!)
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Args { deck_id: String }
+let result = invoke::<_, Vec<Card>>("get_cards", &Args { deck_id }).await;
 ```
 
 ---
 
-## Files to Create First
+## Key Files
 
 ```
 recall/
@@ -243,30 +267,29 @@ recall/
 │   ├── Cargo.toml               # Backend dependencies
 │   ├── tauri.conf.json          # Tauri config
 │   ├── src/
-│   │   ├── main.rs              # Entry point
-│   │   ├── lib.rs               # Library with #![warn(...)]
-│   │   └── domain/
-│   │       ├── mod.rs
-│   │       └── types.rs         # Start here - domain types from spec
+│   │   ├── main.rs              # Tauri entry point
+│   │   ├── lib.rs               # Library root
+│   │   ├── bin/cli.rs           # recall-cli binary
+│   │   ├── commands/            # Tauri IPC handlers
+│   │   ├── db/                  # Database layer
+│   │   ├── domain/              # Core types and logic
+│   │   ├── import/              # Anki import
+│   │   └── scheduler/           # FSRS integration
 ├── src/
 │   ├── lib.rs                   # Leptos app root
-│   ├── app.rs                   # Main component
-│   └── main.rs                  # WASM entry
+│   ├── app.rs                   # Router setup
+│   ├── invoke.rs                # Tauri IPC wrapper
+│   ├── types.rs                 # Frontend types
+│   ├── pages/                   # Page components
+│   │   ├── home.rs              # Deck list
+│   │   ├── deck.rs              # Card list + editors
+│   │   ├── review.rs            # Review session
+│   │   └── settings.rs          # Settings page
+│   └── styles/global.css        # All styles
 ├── migrations/
 │   └── 001_initial.sql          # DB schema
-└── SPEC.md                      # Already exists
+└── SPEC.md                      # Full specification
 ```
-
----
-
-## Before You Start
-
-1. Read `SPEC.md` completely
-2. Set up the project structure
-3. Run `cargo build` to verify setup
-4. Make your first commit: `git init && git add -A && git commit -m "chore: initial project setup"`
-
-Then proceed through the phases, testing and committing after each step.
 
 ---
 

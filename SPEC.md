@@ -737,6 +737,37 @@ recall/
 | lint | `cargo clippy -- -D warnings` | Lint check |
 | fmt | `cargo fmt --check` | Format check |
 
+### CLI Tool (recall-cli)
+
+A command-line tool for batch card creation, primarily for scripting and Claude Code integration.
+
+**Build:**
+```bash
+cargo build -p recall --bin recall-cli
+```
+
+**Commands:**
+| Command | Example | Purpose |
+|---------|---------|---------|
+| list-decks | `recall-cli list-decks` | Show all decks with card counts |
+| create-deck | `recall-cli create-deck "Spanish"` | Create a new deck |
+| import | `recall-cli import cards.json` | Import cards from JSON file |
+| import (stdin) | `cat cards.json \| recall-cli import -` | Import cards from stdin |
+
+**JSON Import Format:**
+```json
+{
+  "deck": "Spanish",
+  "cards": [
+    {"type": "basic", "front": "perro", "back": "dog"},
+    {"type": "basic", "front": "gato", "back": "cat", "reversed": true},
+    {"type": "cloze", "text": "El {{c1::sol}} brilla en el {{c2::cielo}}"}
+  ]
+}
+```
+
+The CLI uses the same database as the Tauri app, so cards created via CLI appear immediately in the desktop app.
+
 ---
 
 # EXT-B: MODULE ARCHITECTURE
