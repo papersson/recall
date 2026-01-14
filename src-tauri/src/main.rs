@@ -43,11 +43,23 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            // Deck commands
             commands::deck::create_deck,
             commands::deck::get_decks,
             commands::deck::get_deck,
             commands::deck::update_deck_settings,
             commands::deck::delete_deck,
+            // Card commands
+            commands::card::create_note,
+            commands::card::get_cards_for_deck,
+            commands::card::get_card,
+            commands::card::delete_note,
+            // Review commands
+            commands::review::get_study_session,
+            commands::review::get_next_review_card,
+            commands::review::submit_review,
+            // Stats commands
+            commands::stats::get_progress,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Recall");

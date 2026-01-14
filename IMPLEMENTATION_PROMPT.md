@@ -92,13 +92,13 @@ Follow this sequence to build incrementally with working code at each step:
 
 **Checkpoint:** Can create/list/delete decks via Tauri commands ✅
 
-#### Phase 2: Core Card System (partial)
+#### Phase 2: Core Card System ✅
 5. [x] Implement Note and Card types with DB layer
 6. [x] Add card creation (Basic type first)
 7. [x] Add cloze parsing and card generation
-8. [ ] Wire up to frontend with basic card editor
+8. [x] Wire up to frontend with basic card editor
 
-**Checkpoint:** Can create cards and see them in a deck
+**Checkpoint:** Can create cards and see them in a deck ✅
 
 #### Phase 3: Review Engine (partial)
 9. [x] Integrate `fsrs` crate (v2.0 API with MemoryState)
