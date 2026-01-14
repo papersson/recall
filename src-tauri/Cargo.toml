@@ -3,6 +3,7 @@ name = "recall"
 version.workspace = true
 edition.workspace = true
 description = "A modern spaced repetition app"
+default-run = "recall"
 
 [lib]
 name = "recall_lib"
