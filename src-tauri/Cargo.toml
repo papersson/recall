@@ -40,10 +40,10 @@ regex = "1"
 clap = { version = "4", features = ["derive"] }
 anyhow = "1"
 dirs = "5"
+tempfile = "3"
 
 [dev-dependencies]
 proptest = "1"
-tempfile = "3"
 
 [features]
 default = ["custom-protocol"]

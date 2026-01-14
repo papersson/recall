@@ -60,6 +60,8 @@ fn main() {
             commands::review::submit_review,
             // Stats commands
             commands::stats::get_progress,
+            // Import commands
+            commands::import::import_anki_deck,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Recall");

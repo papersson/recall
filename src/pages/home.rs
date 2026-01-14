@@ -3,8 +3,15 @@
 use crate::invoke::invoke_no_args;
 use crate::types::DeckWithCounts;
 use leptos::prelude::*;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::spawn_local;
+
+#[wasm_bindgen]
+extern "C" {
+    #[wasm_bindgen(js_namespace = ["window", "__TAURI__", "dialog"], catch)]
+    async fn open(options: JsValue) -> Result<JsValue, JsValue>;
+}
 
 /// Home page showing list of decks
 #[component]
@@ -35,7 +42,10 @@ pub fn HomePage() -> impl IntoView {
                 <h1>"Recall"</h1>
             </header>
 
-            <CreateDeckForm on_created=refresh />
+            <div class="actions-row">
+                <CreateDeckForm on_created=refresh />
+                <ImportButton on_imported=refresh />
+            </div>
 
             <section class="deck-list">
                 {move || {
@@ -48,7 +58,7 @@ pub fn HomePage() -> impl IntoView {
                         if deck_list.is_empty() {
                             view! {
                                 <div class="empty-state">
-                                    <p>"No decks yet. Create your first deck above!"</p>
+                                    <p>"No decks yet. Create your first deck above or import an Anki deck!"</p>
                                 </div>
                             }.into_any()
                         } else {
@@ -123,6 +133,137 @@ fn CreateDeckForm(#[prop(into)] on_created: Callback<()>) -> impl IntoView {
             </div>
             {move || error.get().map(|e| view! { <p class="text-error form-error">{e}</p> })}
         </form>
+    }
+}
+
+/// Import result from backend
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
+struct ImportResultResponse {
+    deck_name: String,
+    cards_imported: u32,
+    media_imported: u32,
+    notes_skipped: u32,
+}
+
+/// Import args
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ImportArgs {
+    path: String,
+    deck_name: Option<String>,
+}
+
+/// Dialog open options
+#[derive(Serialize)]
+struct OpenDialogOptions {
+    multiple: bool,
+    filters: Vec<DialogFilter>,
+    title: String,
+}
+
+#[derive(Serialize)]
+struct DialogFilter {
+    name: String,
+    extensions: Vec<String>,
+}
+
+/// Import Anki deck button
+#[component]
+fn ImportButton(#[prop(into)] on_imported: Callback<()>) -> impl IntoView {
+    let (importing, set_importing) = signal(false);
+    let (error, set_error) = signal(Option::<String>::None);
+    let (success, set_success) = signal(Option::<String>::None);
+
+    let handle_import = move |_| {
+        set_importing.set(true);
+        set_error.set(None);
+        set_success.set(None);
+
+        spawn_local(async move {
+            // Open file dialog
+            let options = OpenDialogOptions {
+                multiple: false,
+                filters: vec![DialogFilter {
+                    name: "Anki Package".to_string(),
+                    extensions: vec!["apkg".to_string()],
+                }],
+                title: "Select Anki Deck".to_string(),
+            };
+
+            let options_js = serde_wasm_bindgen::to_value(&options).unwrap();
+
+            match open(options_js).await {
+                Ok(path_js) => {
+                    // path_js will be null if user cancelled
+                    if path_js.is_null() {
+                        set_importing.set(false);
+                        return;
+                    }
+
+                    // Convert to string
+                    let path: String = match serde_wasm_bindgen::from_value(path_js) {
+                        Ok(p) => p,
+                        Err(_) => {
+                            set_importing.set(false);
+                            set_error.set(Some("Failed to get file path".to_string()));
+                            return;
+                        }
+                    };
+
+                    // Call import command
+                    let args = ImportArgs {
+                        path,
+                        deck_name: None,
+                    };
+
+                    match crate::invoke::invoke::<_, ImportResultResponse>("import_anki_deck", &args).await {
+                        Ok(result) => {
+                            let msg = format!(
+                                "Imported {} cards to \"{}\"",
+                                result.cards_imported, result.deck_name
+                            );
+                            if result.notes_skipped > 0 {
+                                set_success.set(Some(format!(
+                                    "{} ({} notes skipped)",
+                                    msg, result.notes_skipped
+                                )));
+                            } else {
+                                set_success.set(Some(msg));
+                            }
+                            on_imported.run(());
+                        }
+                        Err(e) => {
+                            set_error.set(Some(e));
+                        }
+                    }
+                }
+                Err(e) => {
+                    let error_msg = e
+                        .as_string()
+                        .unwrap_or_else(|| "Failed to open file dialog".to_string());
+                    set_error.set(Some(error_msg));
+                }
+            }
+
+            set_importing.set(false);
+        });
+    };
+
+    view! {
+        <div class="import-section">
+            <button
+                type="button"
+                class="btn btn-secondary"
+                disabled=move || importing.get()
+                on:click=handle_import
+            >
+                {move || if importing.get() { "Importing..." } else { "Import Anki Deck" }}
+            </button>
+            {move || error.get().map(|e| view! { <p class="text-error">{e}</p> })}
+            {move || success.get().map(|s| view! { <p class="text-success">{s}</p> })}
+        </div>
     }
 }
 

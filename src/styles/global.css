@@ -295,6 +295,46 @@ input:focus, textarea:focus {
     margin-bottom: var(--space-md);
 }
 
+/* Actions row */
+.actions-row {
+    display: flex;
+    gap: var(--space-lg);
+    align-items: flex-start;
+    margin-bottom: var(--space-xl);
+}
+
+.actions-row .create-deck-form {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+/* Secondary button */
+.btn-secondary {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--bg-card);
+}
+
+.btn-secondary:hover {
+    background-color: var(--bg-card);
+    border-color: var(--accent);
+}
+
+/* Import section */
+.import-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    flex-shrink: 0;
+}
+
+.import-section .text-success {
+    font-size: 0.875rem;
+}
+
+.import-section .text-error {
+    font-size: 0.875rem;
+}
+
 /* Create deck form */
 .create-deck-form {
     margin-bottom: var(--space-xl);
