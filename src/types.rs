@@ -114,6 +114,7 @@ pub struct CardDisplay {
 
 /// Study session info
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct StudySession {
     pub deck_id: String,
     pub deck_name: String,
@@ -126,6 +127,7 @@ pub struct StudySession {
 
 /// Card for review with full content
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ReviewCard {
     pub id: String,
     pub note_id: String,
@@ -145,6 +147,7 @@ pub struct ReviewInput {
 
 /// Result of review submission
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ReviewResult {
     pub card_id: String,
     pub new_state: String,

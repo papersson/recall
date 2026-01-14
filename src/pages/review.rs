@@ -203,12 +203,14 @@ pub fn ReviewPage() -> impl IntoView {
                         }.into_any()
                     } else if let Some(card) = current_card.get() {
                         let flipped = is_flipped.get();
+                        let front_html = card.front.clone();
+                        let back_html = card.back.clone();
                         view! {
                             <div class="review-card" class:flipped=flipped>
                                 <div class="card-content">
-                                    <div class="front">{card.front.clone()}</div>
+                                    <div class="front" inner_html=front_html></div>
                                     <Show when=move || is_flipped.get()>
-                                        <div class="back">{card.back.clone()}</div>
+                                        <div class="back" inner_html=back_html.clone()></div>
                                     </Show>
                                 </div>
                             </div>

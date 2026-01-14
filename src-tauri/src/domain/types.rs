@@ -227,6 +227,7 @@ impl Default for DeckSettings {
 
 /// Information about a study session
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct StudySession {
     pub deck_id: DeckId,
     pub deck_name: String,
@@ -244,6 +245,7 @@ pub struct StudySession {
 
 /// Result of submitting a review
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ReviewResult {
     pub card_id: CardId,
     pub new_state: LearningState,

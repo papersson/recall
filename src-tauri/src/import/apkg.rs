@@ -229,39 +229,16 @@ where
     Ok(copied)
 }
 
-/// Convert Anki note type to Recall note type with media path rewriting
+/// Convert Anki note type to Recall note type
 fn convert_note_with_media(
     note: &AnkiNote,
     model: &crate::import::parser::AnkiModel,
 ) -> Option<NoteType> {
     use crate::import::parser::convert_anki_note;
-
-    let note_type = convert_anki_note(note, model)?;
-
-    // Rewrite media paths in the content
-    match note_type {
-        NoteType::Basic {
-            front,
-            back,
-            reversed,
-        } => Some(NoteType::Basic {
-            front: rewrite_media_paths(&front),
-            back: rewrite_media_paths(&back),
-            reversed,
-        }),
-        NoteType::Cloze { text } => Some(NoteType::Cloze {
-            text: rewrite_media_paths(&text),
-        }),
-    }
+    // Media path rewriting happens at render time in domain/card.rs
+    convert_anki_note(note, model)
 }
 
-/// Rewrite media paths to use local file paths
-/// Converts <img src="filename.jpg"> to asset://localhost/media/filename.jpg (Tauri asset protocol)
-fn rewrite_media_paths(content: &str) -> String {
-    // We'll keep the original filenames but note that Tauri needs to serve them
-    // For now, just pass through - media display will be handled in frontend
-    content.to_string()
-}
 
 /// Import an Anki .apkg file
 ///

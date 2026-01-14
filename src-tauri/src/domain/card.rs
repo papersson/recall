@@ -148,7 +148,7 @@ pub fn create_cards_from_note(note: &Note) -> Vec<Card> {
 /// Render the front of a card for display
 #[must_use]
 pub fn render_card_front(note: &Note, card: &Card) -> String {
-    match &note.note_type {
+    let content = match &note.note_type {
         NoteType::Basic { front, back, .. } => {
             if card.card_ordinal == 0 {
                 front.clone()
@@ -158,13 +158,14 @@ pub fn render_card_front(note: &Note, card: &Card) -> String {
             }
         }
         NoteType::Cloze { text } => generate_cloze_front(text, card.card_ordinal),
-    }
+    };
+    rewrite_media_paths(&content)
 }
 
 /// Render the back of a card for display
 #[must_use]
 pub fn render_card_back(note: &Note, card: &Card) -> String {
-    match &note.note_type {
+    let content = match &note.note_type {
         NoteType::Basic { front, back, .. } => {
             if card.card_ordinal == 0 {
                 back.clone()
@@ -174,7 +175,33 @@ pub fn render_card_back(note: &Note, card: &Card) -> String {
             }
         }
         NoteType::Cloze { text } => generate_cloze_back(text, card.card_ordinal),
-    }
+    };
+    rewrite_media_paths(&content)
+}
+
+/// Rewrite media paths to use Tauri asset protocol
+fn rewrite_media_paths(content: &str) -> String {
+    // Get media directory
+    let media_dir = match crate::db::Database::default_data_dir() {
+        Some(dir) => dir.join("media"),
+        None => return content.to_string(),
+    };
+
+    let media_path = media_dir.to_string_lossy();
+
+    // Rewrite <img src="filename"> to <img src="asset://localhost/{path}/filename">
+    let re = regex::Regex::new(r#"<img\s+src="([^"]+)""#).unwrap();
+    let result = re.replace_all(content, |caps: &regex::Captures| {
+        let filename = &caps[1];
+        // Skip if already a URL or absolute path
+        if filename.starts_with("http") || filename.starts_with("asset://") || filename.starts_with('/') {
+            return caps[0].to_string();
+        }
+        format!(r#"<img src="asset://localhost/{}""#,
+            format!("{}/{}", media_path, filename))
+    });
+
+    result.to_string()
 }
 
 // ============================================================================

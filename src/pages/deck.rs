@@ -4,6 +4,7 @@ use crate::invoke::invoke;
 use crate::types::{CardDisplay, CreateNoteResult, DeckWithCounts, NoteType};
 use leptos::prelude::*;
 use leptos_router::hooks::use_params_map;
+use regex_lite::Regex;
 use serde::Serialize;
 
 /// Deck detail page showing cards and editor
@@ -102,7 +103,19 @@ pub fn DeckPage() -> impl IntoView {
                                             </div>
                                         }.into_any()
                                     } else {
-                                        view! { <CardListView cards=cards.clone() on_delete=refresh /> }.into_any()
+                                        let card_count = cards.len();
+                                        let total = deck.get()
+                                            .and_then(|r| r.as_ref().ok().map(|d| d.total))
+                                            .unwrap_or(card_count as u32);
+                                        let has_more = total > card_count as u32;
+                                        view! {
+                                            <CardListView cards=cards.clone() on_delete=refresh />
+                                            <Show when=move || has_more>
+                                                <p class="text-secondary mt-md">
+                                                    "Showing " {card_count} " of " {total} " cards. Use Study to review all cards."
+                                                </p>
+                                            </Show>
+                                        }.into_any()
                                     }
                                 }
                                 Err(e) => view! {
@@ -189,11 +202,14 @@ fn CardItem(card: CardDisplay, on_delete: impl Fn() + 'static + Copy + Send) -> 
         _ => "state-new",
     };
 
+    // Strip HTML tags for list view - only show plain text preview
+    let front_text = strip_html(&card.front);
+    let back_text = strip_html(&card.back);
     view! {
         <div class="card-list-item">
             <div class="card-content">
-                <div class="card-front">{card.front.clone()}</div>
-                <div class="card-back">{card.back.clone()}</div>
+                <div class="card-front">{truncate(&front_text, 80)}</div>
+                <div class="card-back">{truncate(&back_text, 60)}</div>
             </div>
             <div class="card-meta">
                 <span class=format!("card-state {}", state_class)>{card.state.clone()}</span>
@@ -462,5 +478,24 @@ fn ClozeEditor(deck_id: String, on_created: impl Fn() + 'static + Copy) -> impl 
                 {move || if loading.get() { "Creating..." } else { "Create Card" }}
             </button>
         </form>
+    }
+}
+
+/// Strip HTML tags from content for plain text display
+fn strip_html(html: &str) -> String {
+    // Simple regex-based HTML stripping
+    let re = Regex::new(r"<[^>]+>").unwrap();
+    let text = re.replace_all(html, "");
+    // Also clean up [sound:...] references
+    let sound_re = Regex::new(r"\[sound:[^\]]+\]").unwrap();
+    sound_re.replace_all(&text, "").trim().to_string()
+}
+
+/// Truncate text to max length with ellipsis
+fn truncate(s: &str, max_len: usize) -> String {
+    if s.len() <= max_len {
+        s.to_string()
+    } else {
+        format!("{}...", &s[..max_len.min(s.len())])
     }
 }

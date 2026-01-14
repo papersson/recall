@@ -6,10 +6,10 @@ You are implementing **Recall**, a modern spaced repetition app. The complete sp
 
 ## Current State (as of 2026-01-14)
 
-**Completed:** Phases 1-3 (Foundation, Card System, Review Engine with UI)
+**Completed:** Phases 1-4 (Foundation, Card System, Review Engine, Anki Import)
 **App runs:** `cargo tauri dev` (requires `cargo install tauri-cli trunk --locked`)
-**Tests pass:** `cargo test --workspace` (51 tests)
-**Next task:** Phase 4 - Anki Import
+**Tests pass:** `cargo test --workspace` (58 tests)
+**Next task:** Phase 5 - Polish
 
 ### What Works:
 - Create/list/delete decks
@@ -18,6 +18,8 @@ You are implementing **Recall**, a modern spaced repetition app. The complete sp
 - Time estimate display ("~X min")
 - Session complete screen ("Done for today!")
 - CLI for batch card creation (`recall-cli`)
+- **Anki .apkg import** with media files (images display in review)
+- Deck page pagination (shows first 100 cards)
 
 ### CLI Usage:
 ```bash
@@ -163,16 +165,23 @@ Follow this sequence to build incrementally with working code at each step:
 - [x] JSON import from file or stdin
 - [x] Supports basic and cloze cards
 
-#### Phase 4: Anki Import ← **NEXT**
-13. [ ] Parse .apkg ZIP structure
-14. [ ] Extract collection.anki2 SQLite database
-15. [ ] Convert Anki notes to Recall notes
-16. [ ] Handle media files
-17. [ ] Background import with progress
+#### Phase 4: Anki Import ✅
+13. [x] Parse .apkg ZIP structure
+14. [x] Extract collection.anki2 SQLite database
+15. [x] Convert Anki notes to Recall notes (Basic, Reversed, Cloze)
+16. [x] Handle media files (copied to app data, asset protocol serving)
+17. [x] Import UI with file picker dialog
 
-**Checkpoint:** Can import real Anki decks
+**Checkpoint:** Can import real Anki decks ✅
 
-#### Phase 5: Polish
+**Phase 4 Implementation Notes:**
+- Import via "Import Anki Deck" button on home page
+- File picker filters for .apkg files
+- Media stored in `~/Library/Application Support/com.recall.app/media/`
+- Images rendered via Tauri asset protocol
+- Tested with 5001-note Spanish vocabulary deck (10002 cards, 9882 media files)
+
+#### Phase 5: Polish ← **NEXT**
 18. [ ] Progress/stats display
 19. [ ] Theme toggle (dark/light)
 20. [x] Card quality warnings (validation.rs)

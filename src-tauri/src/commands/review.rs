@@ -12,8 +12,10 @@ use uuid::Uuid;
 
 /// Card ready for review
 #[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ReviewCard {
     pub id: String,
+    pub note_id: String,
     pub front: String,
     pub back: String,
     pub state: String,
@@ -80,6 +82,7 @@ pub fn get_next_review_card(
         let note = db.get_note(card.note_id).map_err(|e| e.to_string())?;
         return Ok(Some(ReviewCard {
             id: card.id.to_string(),
+            note_id: card.note_id.to_string(),
             front: render_card_front(&note, card),
             back: render_card_back(&note, card),
             state: format!("{:?}", card.scheduling.state),
@@ -92,6 +95,7 @@ pub fn get_next_review_card(
         let note = db.get_note(card.note_id).map_err(|e| e.to_string())?;
         return Ok(Some(ReviewCard {
             id: card.id.to_string(),
+            note_id: card.note_id.to_string(),
             front: render_card_front(&note, card),
             back: render_card_back(&note, card),
             state: format!("{:?}", card.scheduling.state),
@@ -106,6 +110,7 @@ pub fn get_next_review_card(
         let note = db.get_note(card.note_id).map_err(|e| e.to_string())?;
         return Ok(Some(ReviewCard {
             id: card.id.to_string(),
+            note_id: card.note_id.to_string(),
             front: render_card_front(&note, card),
             back: render_card_back(&note, card),
             state: format!("{:?}", card.scheduling.state),
