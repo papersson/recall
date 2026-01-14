@@ -271,12 +271,14 @@ pub fn ReviewPage() -> impl IntoView {
 
 /// Helper struct for deck_id argument
 #[derive(Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
 struct DeckIdArg {
     deck_id: String,
 }
 
 /// Helper struct for submit_review arguments
 #[derive(Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
 struct SubmitReviewArgs {
     card_id: String,
     rating: String,

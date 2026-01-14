@@ -34,6 +34,7 @@ pub fn DeckPage() -> impl IntoView {
         let _ = refresh_trigger.get();
         async move {
             #[derive(Serialize)]
+            #[serde(rename_all = "camelCase")]
             struct Args {
                 deck_id: String,
             }
@@ -265,6 +266,7 @@ fn BasicEditor(deck_id: String, on_created: impl Fn() + 'static + Copy) -> impl 
 
         leptos::task::spawn_local(async move {
             #[derive(Serialize)]
+            #[serde(rename_all = "camelCase")]
             struct Args {
                 deck_id: String,
                 note_type: NoteType,
@@ -390,6 +392,7 @@ fn ClozeEditor(deck_id: String, on_created: impl Fn() + 'static + Copy) -> impl 
 
         leptos::task::spawn_local(async move {
             #[derive(Serialize)]
+            #[serde(rename_all = "camelCase")]
             struct Args {
                 deck_id: String,
                 note_type: NoteType,
